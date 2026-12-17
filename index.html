@@ -29,13 +29,17 @@
   .hidden{display:none!important}
   .touchHint{display:none;font-size:13px}
   @media (max-width:720px){
-    #app{flex-direction:column;gap:10px;padding:10px;justify-content:flex-start}
-    .col{flex-direction:row;width:auto;gap:8px;align-items:stretch}
+    /* phone: the board takes the screen, a slim column on its right holds Next, Hold and the stats */
+    body{display:flex;align-items:center;justify-content:center}
+    #app{height:auto;display:grid;grid-template-columns:auto 68px;grid-template-rows:repeat(5,auto) 1fr;column-gap:8px;row-gap:6px;padding:8px;align-items:start}
+    .col{display:contents}
     .col.left .brandbox,.keys{display:none}
-    .col.right{align-items:center}
+    #boardWrap{grid-column:1;grid-row:1 / -1}
+    .card{grid-column:2;padding:6px 4px;border-radius:10px;text-align:center}
+    .card.nextCard{order:-1}
+    .label{font-size:9px;letter-spacing:.12em;margin-bottom:4px}
+    .stat{font-size:15px}
     .touchHint{display:block!important}
-    .card{padding:6px 10px;border-radius:10px}
-    .stat{font-size:18px}
   }
 </style>
 </head>
@@ -59,7 +63,7 @@
     </div>
   </div>
   <div class="col right">
-    <div class="card"><div class="label">Next</div><canvas id="next" class="mini"></canvas></div>
+    <div class="card nextCard"><div class="label">Next</div><canvas id="next" class="mini"></canvas></div>
     <div class="card keys">
       <div><b>← →</b>move</div>
       <div><b>↓</b>soft drop</div>
@@ -314,15 +318,11 @@ function setBoardSize(){
 function layout(){
   DPR = Math.min(window.devicePixelRatio||1, 3);
   const narrow = innerWidth <= 720;
-  const m = narrow ? 18 : 26;
+  const m = narrow ? 14 : 26;
   for (const c of [nextC, holdC]){ c.width=4*m*DPR; c.height=4*m*DPR; c.style.width=4*m+'px'; c.style.height=4*m+'px'; c._cs=m; }
   if (narrow){
-    // measure everything that isn't the board, then give the board the rest of the screen
-    CS = 10; setBoardSize();
-    const app = document.getElementById('app');
-    const bottom = Math.max(...[...app.children].filter(c=>c.offsetParent).map(c=>c.getBoundingClientRect().bottom)) - app.getBoundingClientRect().top;
-    const other = bottom + 10 - ROWS*CS;
-    CS = Math.max(12, Math.floor(Math.min((innerHeight - other - 2)/ROWS, (innerWidth - 20)/COLS)));
+    // the board gets the full height and all the width but the 68px side column (8px padding, 8px gap)
+    CS = Math.max(12, Math.floor(Math.min((innerHeight - 18)/ROWS, (innerWidth - 16 - 68 - 8 - 2)/COLS)));
   } else {
     CS = Math.max(14, Math.floor(Math.min((innerHeight - 40)/ROWS, (innerWidth - 440)/COLS)));
   }
