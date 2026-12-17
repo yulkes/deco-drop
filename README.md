@@ -2,11 +2,11 @@
 
 A falling-block puzzle game built from Adama Studio's Deco collection plates.
 
-Every piece is made of real product photos: semicircle plates (2 squares) and quarter plates (1 square), all in one random color per piece. When a row clears through a standing semicircle, the half that's left turns into the matching quarter plate. Cleared rows play a synthesized ceramic-shatter sound that grows with the number of rows. Calm ceramic wind-chime music plays underneath, and both the falling speed (classic guideline curve) and the chimes' tempo and density rise with each level.
+Every piece is made of real product photos: semicircle plates (2 squares) and quarter plates (1 square), all in one random color per piece. When a row clears through a standing semicircle, the half that's left turns into the matching quarter plate. Cleared rows play a synthesized ceramic-shatter sound that grows with the number of rows. Pieces fall faster with each level, following the classic guideline speed curve.
 
 **Play:** open `index.html` in a browser. It's one self-contained file, with the plate photos embedded.
 
-**Controls:** ← → move · ↓ soft drop · ↑ / X rotate · Z rotate back · Space hard drop · C hold · P pause · N music · M effects. A ♪ Music button turns the music off. On phones: swipe to move, tap to rotate, swipe down to drop.
+**Controls:** ← → move · ↓ soft drop · ↑ / X rotate · Z rotate back · Space hard drop · C hold · P pause · M sound effects on/off. On phones: swipe to move, tap to rotate, swipe down to drop.
 
 ## Files
 
