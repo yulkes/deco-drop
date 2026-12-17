@@ -257,7 +257,23 @@ const SFX = (() => {
   try { muted = localStorage.getItem('decoDropMuted') === '1'; musicOff = localStorage.getItem('decoDropMusicOff') === '1'; } catch(e) {}
   const label = () => {
     const m=document.getElementById('musicBtn'); if (m){ m.setAttribute('aria-pressed', !musicOff); m.innerHTML = '♪<span class="mt"> Music'+(musicOff?' off':'')+'</span>'; m.title = musicOff?'Music off':'Music on'; } };
+  // iPhones put Web Audio on the "ambient" channel, which the ring/silent switch mutes.
+  // Asking for the playback channel (and, on older iOS, keeping a silent <audio> loop going)
+  // makes the game sound like a media player, so it plays even in silent mode.
+  let keepAlive = null;
+  function playbackChannel(){
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
+    if (!keepAlive){ try {
+      const n = 4410, b = new ArrayBuffer(44+n*2), v = new DataView(b), w = (o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+      w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+      v.setUint32(24,44100,true); v.setUint32(28,88200,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+      keepAlive = new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));
+      keepAlive.loop = true; keepAlive.setAttribute('playsinline','');
+    } catch(e) { keepAlive = false; } }
+    if (keepAlive && keepAlive.paused) keepAlive.play().catch(()=>{});
+  }
   function unlock(){
+    playbackChannel();
     if (!ac){ try {
       ac = new (window.AudioContext||window.webkitAudioContext)();
       out = ac.createDynamicsCompressor(); out.threshold.value=-14; out.ratio.value=6;
@@ -266,7 +282,7 @@ const SFX = (() => {
       noiseBuf = ac.createBuffer(1, ac.sampleRate*1.2, ac.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     } catch(e){ ac=null; } }
-    if (ac && ac.state==='suspended') ac.resume().catch(()=>{});
+    if (ac && ac.state!=='running') ac.resume().catch(()=>{});
   }
   const ok = () => ac && !muted;
   // one bright, slightly inharmonic "ting" – the sound of a glazed shard
@@ -509,7 +525,10 @@ function togglePause(){
   else if (state==='pause'){ state='play'; ov.classList.add('hidden'); }
 }
 
-addEventListener('pointerdown', ()=>SFX.unlock(), true);
+// iOS only counts touchend/click as a user gesture that may start audio, so listen for all of them
+for (const ev of ['pointerdown','touchend','click']) addEventListener(ev, ()=>SFX.unlock(), true);
+// coming back to the tab (or after a phone call) Safari leaves the audio suspended
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && state==='play') SFX.unlock(); });
 addEventListener('keydown', e=>{
   const k = e.key;
   if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(k)) e.preventDefault();
